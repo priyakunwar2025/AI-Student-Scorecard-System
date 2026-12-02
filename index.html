@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 12-Point Student Scorecard & Development System</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(15, 23, 42, 0.85);
+      --border: rgba(148, 163, 184, 0.25);
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #132247, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .header {
+      max-width: 1320px;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header h1 {
+      font-size: 1.5rem;
+      color: #38bdf8;
+    }
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      color: var(--cyan);
+    }
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    h2 { font-size: 1.05rem; color: var(--cyan); margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .upload-box {
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px dashed var(--cyan);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+    }
+    .sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .s-card {
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .s-top { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 6px; }
+    .s-val { color: var(--cyan); font-weight: bold; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #041019;
+      background: linear-gradient(135deg, #22d3ee, #10b981);
+      cursor: pointer;
+    }
+    .scorecard {
+      border: 2px solid var(--cyan);
+      background: #0b1324;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .sc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .sc-score { font-size: 2rem; font-weight: 800; color: var(--green); }
+    .kv-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.88rem; margin-bottom: 12px; }
+    .kv-item { background: rgba(255,255,255,0.05); padding: 7px 10px; border-radius: 6px; }
+    .behavior-box {
+      background: rgba(16, 185, 129, 0.12);
+      border-left: 4px solid var(--green);
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      margin-top: 10px;
+    }
+    .solutions-box {
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      min-height: 250px;
+      max-height: 380px;
+      overflow-y: auto;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>🎓 AI 12-Point Student Scorecard & Development System</h1>
+      <p style="font-size:0.82rem; color:var(--muted);">25,000-Student Deep Neural Network + Parent/Teacher Guidance + 12 Solutions</p>
+    </div>
+    <div class="badge" id="telemetry">Readiness: --% | Risk Flags: --</div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>1. School File Upload (Optional) & Student Details</h2>
+      <div class="upload-box">
+        <label>📂 Upload School CSV/Excel File (Auto-fill Student Record):</label>
+        <input type="file" id="schoolFile" accept=".csv,.xlsx,.xls" />
+        <div id="studentPickerWrap" style="display:none; margin-top:8px;">
+          <label>Select Student from School Sheet:</label>
+          <select id="studentSelect"></select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Custom Heading 1 (Edit Heading Name)</label>
+          <input type="text" id="h_name" value="Name" />
+          <input type="text" id="student_name" placeholder="Enter Student Name *" style="margin-top:4px;" />
+        </div>
+        <div>
+          <label>Custom Heading 2 (Edit Heading Name)</label>
+          <input type="text" id="h_roll" value="Roll Number" />
+          <input type="text" id="roll_no" placeholder="e.g., 2026CS101" style="margin-top:4px;" />
+        </div>
+        <div>
+          <label>Custom Heading 3 (Edit Heading Name)</label>
+          <input type="text" id="h_class" value="Class / Course" />
+          <input type="text" id="course_class" placeholder="e.g., B.Tech CSE" style="margin-top:4px;" />
+        </div>
+        <div>
+          <label>AI API Key (OpenAI / Gemini — Optional)</label>
+          <input type="password" id="api_key" placeholder="sk-... or AIza..." />
+        </div>
+      </div>
+
+      <h2>2. Parent & Teacher Behavioral Observation</h2>
+      <div class="grid-2">
+        <div>
+          <label>🏠 Home Behavior (Parents' Observation)</label>
+          <textarea id="home_behavior" rows="2">Studies regularly at home, needs less mobile screen time.</textarea>
+        </div>
+        <div>
+          <label>🏫 School Behavior (Teacher's Observation)</label>
+          <textarea id="school_behavior" rows="2">Disciplined in class, participates well in practicals.</textarea>
+        </div>
+      </div>
+
+      <h2>3. 12 Student Problem Factors (Adjust Sliders)</h2>
+      <div class="sliders" id="slidersContainer"></div>
+
+      <button class="btn" id="generateBtn">Generate Official AI Scorecard & 12 Solutions ✨</button>
+    </div>
+
+    <div class="panel">
+      <h2>4. Official Predictive Academic Scorecard</h2>
+      <div class="scorecard">
+        <div class="sc-header">
+          <div>
+            <strong style="font-size:1.1rem; color:var(--cyan);">🏫 STUDENT AI SCORECARD</strong>
+            <div style="font-size:0.76rem; color:var(--muted);" id="scModel">Model: Deep Neural Network (25,000 Students)</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="sc-score" id="scScore">-- / 100</div>
+            <div style="font-size:0.85rem; font-weight:bold; color:var(--cyan);" id="scGrade">Grade: --</div>
+          </div>
+        </div>
+
+        <div class="kv-list" id="kvList">
+          <div class="kv-item"><b>Name =</b> <span id="outName">--</span></div>
+          <div class="kv-item"><b>Roll Number =</b> <span id="outRoll">--</span></div>
+          <div class="kv-item"><b>Class / Course =</b> <span id="outClass">--</span></div>
+          <div class="kv-item"><b>Result Status =</b> <span id="outStatus">--</span></div>
+        </div>
+
+        <div class="behavior-box">
+          <div><b>🏠 Home Behavior (Parents):</b> <span id="outHome">--</span></div>
+          <div style="margin-top:4px;"><b>🏫 School Behavior (Teacher):</b> <span id="outSchool">--</span></div>
+        </div>
+      </div>
+
+      <h2>5. Parent/Teacher Guidance & 12-Point Future Solutions</h2>
+      <div class="solutions-box" id="streamOutput">Fill student details on the left and click "Generate Official AI Scorecard" to see personalized solutions...</div>
+      <button class="btn" id="downloadBtn" style="display:none; background:rgba(34,211,238,0.2); color:var(--cyan); border:1px solid var(--cyan);">📥 Download Complete Scorecard (.txt)</button>
+    </div>
+  </div>
+  <script>
+    const DOMAINS = [
+      { key: "academic_attendance", label: "1. Academic Attendance (%)", min: 0, max: 100, step: 1, val: 85 },
+      { key: "study_habits_hours", label: "2. Study Habits (Hrs/Day)", min: 0, max: 12, step: 0.5, val: 6 },
+      { key: "lifestyle_sleep_hours", label: "3. Lifestyle & Sleep (Hrs)", min: 3, max: 12, step: 0.5, val: 7.5 },
+      { key: "environment_support", label: "4. Home Environment (1-10)", min: 1, max: 10, step: 1, val: 7 },
+      { key: "learning_clarity", label: "5. Learning Clarity (1-10)", min: 1, max: 10, step: 1, val: 7 },
+      { key: "time_management", label: "6. Time Management (1-10)", min: 1, max: 10, step: 1, val: 6 },
+      { key: "peer_social_index", label: "7. Peer & Social Impact (1-10)", min: 1, max: 10, step: 1, val: 7 },
+      { key: "physical_health", label: "8. Physical Health (1-10)", min: 1, max: 10, step: 1, val: 7 },
+      { key: "digital_focus_score", label: "9. Digital Focus (1-10)", min: 1, max: 10, step: 1, val: 6 },
+      { key: "subject_confidence", label: "10. Subject Confidence (1-10)", min: 1, max: 10, step: 1, val: 6 },
+      { key: "institutional_alignment", label: "11. College/System Fit (1-10)", min: 1, max: 10, step: 1, val: 7 },
+      { key: "self_belief_goal", label: "12. Self-Belief & Goal (1-10)", min: 1, max: 10, step: 1, val: 7 }
+    ];
+
+    const container = document.getElementById("slidersContainer");
+    if (container) {
+      container.innerHTML = "";
+      DOMAINS.forEach(d => {
+        const div = document.createElement("div");
+        div.className = "s-card";
+        div.innerHTML =
+          '<div class="s-top"><span>' + d.label + '</span><span class="s-val" id="v_' + d.key + '">' + d.val + '</span></div>' +
+          '<input type="range" id="' + d.key + '" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '" value="' + d.val + '" />';
+        container.appendChild(div);
+        div.querySelector("input").addEventListener("input", (e) => {
+          document.getElementById("v_" + d.key).textContent = e.target.value;
+          updateTelemetry();
+        });
+      });
+    }
+
+    let worker = null;
+    try {
+      worker = new Worker("/static/worker.js");
+      worker.onmessage = (e) => {
+        document.getElementById("telemetry").textContent =
+          "Readiness: " + e.data.readinessIndex + "% | Risk Flags: " + e.data.criticalCount;
+      };
+    } catch (err) {
+      console.log("Worker fallback active");
+    }
+
+    function updateTelemetry() {
+      const metrics = {};
+      let sum = 0, risks = 0;
+      DOMAINS.forEach(d => {
+        const el = document.getElementById(d.key);
+        const val = el ? parseFloat(el.value) : d.val;
+        metrics[d.key] = val;
+        let norm = val;
+        if (d.key === "academic_attendance") norm = val / 10;
+        else if (d.key === "study_habits_hours") norm = Math.min(10, (val / 8) * 10);
+        else if (d.key === "lifestyle_sleep_hours") norm = Math.max(0, 10 - Math.abs(val - 7.5) * 2.2);
+        sum += norm;
+        if (norm < 5.5) risks++;
+      });
+      if (worker) {
+        worker.postMessage({ metrics: metrics });
+      } else {
+        document.getElementById("telemetry").textContent =
+          "Readiness: " + ((sum / 12) * 10).toFixed(1) + "% | Risk Flags: " + risks;
+      }
+    }
+    updateTelemetry();
+
+    let uploadedRecords = [];
+    document.getElementById("schoolFile").addEventListener("change", async (e) => {
+      const file = e.target.files.item(0);
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload-school-data", { method: "POST", body: fd });
+      const data = await res.json();
+      if (data.records) {
+        uploadedRecords = data.records;
+        const sel = document.getElementById("studentSelect");
+        sel.innerHTML = '<option value="">-- Choose Student (' + data.total_students + ' found) --</option>';
+        uploadedRecords.forEach((rec, i) => {
+          const vals = Object.values(rec);
+          const label = vals.slice(0, 2).join(" - ");
+          sel.innerHTML += '<option value="' + i + '">' + label + '</option>';
+        });
+        document.getElementById("studentPickerWrap").style.display = "block";
+      }
+    });
+
+    document.getElementById("studentSelect").addEventListener("change", (e) => {
+      const idx = Number(e.target.value);
+      const rec = uploadedRecords.at(idx);
+      if (!rec) return;
+      const keys = Object.keys(rec);
+      if (keys.length > 0) document.getElementById("student_name").value = rec[keys.at(0)];
+      if (keys.length > 1) document.getElementById("roll_no").value = rec[keys.at(1)];
+      if (keys.length > 2) document.getElementById("course_class").value = rec[keys.at(2)];
+    });
+
+    let exportData = "";
+    document.getElementById("generateBtn").addEventListener("click", async () => {
+      const nameVal = document.getElementById("student_name").value.trim();
+      if (!nameVal) { alert("Please enter Student Name!"); return; }
+
+      const hName = document.getElementById("h_name").value || "Name";
+      const hRoll = document.getElementById("h_roll").value || "Roll Number";
+      const hClass = document.getElementById("h_class").value || "Class / Course";
+
+      const payload = {
+        student_name: nameVal,
+        roll_no: document.getElementById("roll_no").value || "N/A",
+        course_class: document.getElementById("course_class").value || "N/A",
+        home_behavior: document.getElementById("home_behavior").value,
+        school_behavior: document.getElementById("school_behavior").value,
+        api_key: document.getElementById("api_key").value || null
+      };
+      DOMAINS.forEach(d => { payload[d.key] = parseFloat(document.getElementById(d.key).value); });
+
+      const outBox = document.getElementById("streamOutput");
+      outBox.textContent = "Analyzing 12 factors with Deep Neural Network...";
+      let fullText = "";
+
+      const resp = await fetch("/api/predict-stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buf += decoder.decode(chunk.value, { stream: true });
+        const parts = buf.split("\n\n");
+        buf = parts.pop() || "";
+
+        for (const p of parts) {
+          if (!p.startsWith("data: ")) continue;
+          const msg = JSON.parse(p.slice(6));
+          if (msg.type === "scorecard") {
+            document.getElementById("scScore").textContent = msg.predicted_score + " / 100";
+            document.getElementById("scGrade").textContent = "Grade: " + msg.grade;
+            document.getElementById("scModel").textContent = "Model: " + msg.model_used;
+            document.getElementById("kvList").innerHTML =
+              '<div class="kv-item"><b>' + hName + ' =</b> ' + msg.student_name + '</div>' +
+              '<div class="kv-item"><b>' + hRoll + ' =</b> ' + msg.roll_no + '</div>' +
+              '<div class="kv-item"><b>' + hClass + ' =</b> ' + msg.course_class + '</div>' +
+              '<div class="kv-item"><b>Status =</b> ' + msg.status + '</div>';
+            document.getElementById("outHome").textContent = msg.home_behavior;
+            document.getElementById("outSchool").textContent = msg.school_behavior;
+            outBox.textContent = "";
+          } else if (msg.type === "token") {
+            fullText += msg.content;
+            outBox.textContent = fullText;
+            outBox.scrollTop = outBox.scrollHeight;
+          } else if (msg.type === "done") {
+            exportData = hName + " = " + payload.student_name + "\n" + hRoll + " = " + payload.roll_no + "\n" + hClass + " = " + payload.course_class + "\nScore: " + document.getElementById("scScore").textContent + "\n\n" + fullText;
+            document.getElementById("downloadBtn").style.display = "block";
+          }
+        }
+      }
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([exportData], { type: "text/plain" }));
+      a.download = "Student_AI_Scorecard.txt";
+      a.click();
+    });
+  </script>
+</body>
+</html>
+
+  
